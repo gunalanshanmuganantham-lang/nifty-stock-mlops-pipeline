@@ -167,7 +167,6 @@ def get_indices():
     if out:
         CACHE["indices"] = {"ts": time.time(), "data": out}
     return out
-
 @app.get("/index-details")
 def index_details(sym: str = "^NSEI"):
     ck = f"idx_det_{sym}"
