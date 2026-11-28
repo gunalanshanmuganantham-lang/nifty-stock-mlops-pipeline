@@ -63,8 +63,7 @@ NEG_WORDS = {"fall","drop","loss","down","bear","sell","weak","low","slump","cut
 @app.get("/")
 def home():
     return FileResponse("index.html")
-
-def fast_yahoo_chart(sym: str, range_str: str = "1d", interval: str = "5m"):
+    def fast_yahoo_chart(sym: str, range_str: str = "1d", interval: str = "5m"):
     try:
         url = f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range={range_str}&interval={interval}"
         r = requests.get(url, headers=HEADERS, timeout=4).json()
@@ -90,16 +89,7 @@ def fetch_single_snap(sym: str):
     ret1 = (price - prev) / prev
     X = np.nan_to_num(np.array([[ret1, ret1 * 1.5, 1.01, 1.01, 0.015, 0.02, 1.2]]), nan=0.0)
     prob = round(float(model.predict_proba(X)[0][1]) * 100, 1)
-    return {
-        "sym": sym,
-        "name": sym.replace(".NS", "").replace(".BO", ""),
-        "sector": STOCK_SECTOR.get(sym, "Large Cap"),
-        "price": price,
-        "chg": chg,
-        "pct": pct,
-        "prob": prob,
-        "spark": spark
-    }
+    return {"sym": sym, "name": sym.replace(".NS", "").replace(".BO", ""), "sector": STOCK_SECTOR.get(sym, "Large Cap"), "price": price, "chg": chg, "pct": pct, "prob": prob, "spark": spark}
 
 @app.get("/fast-quote")
 def fast_quote(ticker: str):
@@ -122,7 +112,8 @@ def fast_quote(ticker: str):
     out = {"ticker": q, "price": price, "chg": chg, "pct": pct, "time": datetime.now().strftime("%H:%M:%S")}
     CACHE[ck] = {"ts": time.time(), "data": out}
     return out
-    @app.get("/search")
+
+@app.get("/search")
 def search_stocks(q: str = ""):
     q_clean = q.strip()
     defaults = [
@@ -167,6 +158,7 @@ def get_indices():
     if out:
         CACHE["indices"] = {"ts": time.time(), "data": out}
     return out
+
 @app.get("/index-details")
 def index_details(sym: str = "^NSEI"):
     ck = f"idx_det_{sym}"
@@ -182,8 +174,7 @@ def index_details(sym: str = "^NSEI"):
     if stocks:
         CACHE[ck] = {"ts": time.time(), "data": res}
     return res
-
-@app.get("/market-home")
+    @app.get("/market-home")
 def market_home():
     if "home" in CACHE and time.time() - CACHE["home"]["ts"] < 35:
         return CACHE["home"]["data"]
@@ -304,7 +295,6 @@ def analyze_stock(ticker: str = "CUPID.NS", period: str = "1y"):
     move = round(price * max(0.012, float(latest["Vol_10d"])), 2)
     rsi_v = round(float(latest["RSI"]), 1)
 
-    # Classic Pivot Levels & Multi-Factor Verdict
     piv = round((day_h + day_l + price) / 3, 2)
     r1, s1 = round(2 * piv - day_l, 2), round(2 * piv - day_h, 2)
     r2, s2 = round(piv + (day_h - day_l), 2), round(piv - (day_h - day_l), 2)
@@ -369,4 +359,4 @@ def analyze_stock(ticker: str = "CUPID.NS", period: str = "1y"):
     telemetry["requests"] = n + 1
     telemetry["last_ticker"] = raw_q
     return result
-        
+    
